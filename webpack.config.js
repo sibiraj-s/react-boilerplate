@@ -3,8 +3,6 @@
 
 const path = require('node:path');
 const { ProgressPlugin } = require('webpack');
-const HTMLWebpackPlugin = require('html-webpack-plugin');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const { merge } = require('webpack-merge');
 
 const Paths = require('./webpack/utils/paths');
@@ -22,9 +20,12 @@ const baseConfig = {
       Assets: path.resolve(Paths.srcDir, 'assets'),
     },
   },
-  entry: path.resolve(Paths.srcDir, 'index.js'),
+  entry: {
+    index: path.resolve(Paths.srcDir, 'index.html'),
+  },
   output: {
     path: Paths.outDir,
+    htmlFilename: '[name].html',
     publicPath: 'auto',
     clean: true,
   },
@@ -37,12 +38,8 @@ const baseConfig = {
       },
       {
         test: /\.s?css$/,
-        use: [
-          isDevEnv ? 'style-loader' : MiniCssExtractPlugin.loader,
-          'css-loader',
-          'postcss-loader',
-          'sass-loader',
-        ],
+        type: 'css/auto',
+        use: ['postcss-loader', 'sass-loader'],
       },
       {
         test: /\.svg$/i,
@@ -51,15 +48,23 @@ const baseConfig = {
           filename: isDevEnv ? '[name][ext]' : 'images/[name]-[contenthash][ext][query]',
         },
       },
+      {
+        // favicon
+        test: /\.png$/i,
+        type: 'asset/resource',
+        generator: {
+          filename: '[name][ext]',
+        },
+      },
     ],
   },
-  plugins: [
-    new HTMLWebpackPlugin({
-      template: path.resolve(Paths.srcDir, 'index.html'),
-      favicon: path.resolve(Paths.srcDir, 'assets', 'webpack.png'),
-    }),
-    new ProgressPlugin(),
-  ],
+  plugins: [new ProgressPlugin()],
+  experiments: {
+    // Use HTML files as entry points
+    html: true,
+    // Native CSS support, stylesheets are linked from the HTML entry
+    css: true,
+  },
   optimization: {
     runtimeChunk: 'single',
     splitChunks: {

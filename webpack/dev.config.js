@@ -7,6 +7,8 @@ module.exports = {
   output: {
     filename: 'js/[name].js',
     chunkFilename: 'js/[name].js',
+    cssFilename: 'styles/[name].css',
+    cssChunkFilename: 'styles/[name].css',
   },
   devServer: {
     port: 7297,

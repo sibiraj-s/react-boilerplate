@@ -35,7 +35,7 @@ module.exports = (api) => {
     ].filter(Boolean),
     plugins: [
       // Replace core-js entry import with polyfills required by browserslist targets
-      !isEnvTest && ['babel-plugin-polyfill-corejs3', { method: 'entry-global', version: '3.49' }],
+      !isEnvTest && ['babel-plugin-polyfill-corejs3', { method: 'entry-global', version: '3.52' }],
     ].filter(Boolean),
   };
 };
